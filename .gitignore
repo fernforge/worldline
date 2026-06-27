@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.cache/
+server/cache/
+.cb/
+.cb-*.log
+*.log
+.DS_Store

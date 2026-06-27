@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Worldline</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game"></canvas>
+
+      <!-- Loading / title -->
+      <div id="title" class="overlay">
+        <div class="title-card">
+          <h1>WORLDLINE</h1>
+          <p class="tag">A world that writes itself.</p>
+          <div id="ai-status" class="ai-status">checking the storyteller…</div>
+          <button id="play-btn" disabled>Enter the world</button>
+          <button id="continue-btn" class="ghost" style="display:none">Continue your worldline</button>
+          <label class="testmode-opt"><input type="checkbox" id="testmode-check" /> Super / test mode <small>(invulnerable · fly fast · toggle in-game with <b>`</b>)</small></label>
+          <p class="hint">An endless world of mountains, rivers &amp; caves under living weather.<br/>WASD move · <b>Shift</b> sprint · <b>Space</b> jump · mouse look · <b>click</b> attack · <b>E</b> talk / harvest / read / enter caves / read mapboards · <b>M</b> map · <b>I</b> bag · <b>J</b> journal · <b>B</b> bestiary · <b>K</b> chronicle · <b>C</b> craft · <b>T</b> do anything · <b>`</b> super/test mode<br/><em>Flying mobs swoop from above — jump up to strike them, or use a spear's reach or a bow.</em></p>
+        </div>
+      </div>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden">
+        <div class="vitals">
+          <div class="bar hp"><span id="hp-fill"></span><label id="hp-label">100/100</label></div>
+          <div class="bar stamina"><span id="stam-fill"></span><label>stamina</label></div>
+          <div class="bar mana"><span id="mana-fill"></span><label>focus</label></div>
+          <div class="bar xp"><span id="xp-fill"></span><label id="xp-label">Lv 1</label></div>
+        </div>
+        <div id="spellbar" class="spellbar"></div>
+        <div class="topright">
+          <div id="clock">☀ Day 1 · 08:00</div>
+          <div id="weather">☀ Clear</div>
+          <div id="gold">⦿ 0</div>
+          <div id="place">the wilds</div>
+        </div>
+        <div id="testmode" class="testmode hidden">▲ SUPER MODE — invulnerable · fly · full map · <b>`</b> to exit</div>
+        <div id="cavearrow" class="cavearrow hidden">
+          <svg viewBox="0 0 40 40" width="40" height="40"><polygon points="20,3 32,33 20,25 8,33" fill="#ffd96b" stroke="#1a1206" stroke-width="2"/></svg>
+          <span id="cavearrow-label">cave</span>
+        </div>
+        <div id="quest-tracker" class="quest-tracker"></div>
+        <div id="toast-wrap"></div>
+        <div id="crosshair"></div>
+        <div id="prompt" class="interact-prompt hidden"></div>
+      </div>
+
+      <!-- Dialogue -->
+      <div id="dialogue" class="panel dialogue hidden">
+        <div class="npc-head"><span id="npc-name">—</span><em id="npc-role"></em></div>
+        <div id="npc-line" class="npc-line"></div>
+        <div id="dialogue-actions" class="actions"></div>
+        <div class="say-row">
+          <input id="say-input" placeholder="say something…" autocomplete="off" />
+          <button id="say-btn">say</button>
+        </div>
+      </div>
+
+      <!-- Inventory -->
+      <div id="inventory" class="panel sheet hidden">
+        <h2>Character</h2>
+        <div id="stats-block" class="stats-block"></div>
+        <h2>Bag <small id="bag-count"></small></h2>
+        <div id="bag-grid" class="bag-grid"></div>
+      </div>
+
+      <!-- Journal -->
+      <div id="journal" class="panel sheet hidden">
+        <h2>Quests</h2>
+        <div id="quest-list" class="quest-list"></div>
+        <h2>Your Worldline</h2>
+        <div id="worldline-list" class="worldline-list"></div>
+      </div>
+
+      <!-- Bestiary -->
+      <div id="bestiary" class="panel sheet hidden">
+        <h2>Bestiary <small id="bestiary-count"></small></h2>
+        <p class="sub">Lore is penned by the storyteller the first time you fell each kind.</p>
+        <div id="bestiary-list" class="bestiary-list"></div>
+      </div>
+
+      <!-- Chronicle -->
+      <div id="chronicle" class="panel sheet hidden">
+        <h2>The Chronicle <small id="chronicle-count"></small></h2>
+        <p class="sub">A wandering bard weaves your deeds into a living saga — re-sung from your worldline each time you open this page.</p>
+        <div id="chronicle-text" class="chronicle-text"></div>
+        <button id="chronicle-reroll">re-sing the saga</button>
+      </div>
+
+      <!-- World Codex -->
+      <div id="world" class="panel sheet hidden">
+        <h2>World Codex <small id="world-era"></small></h2>
+        <p class="sub">The canon of this world — the realm, its age, and the powers that shape it. Every NPC, quest, and legend you meet is woven to fit this.</p>
+        <div id="world-body" class="world-body"></div>
+      </div>
+
+      <!-- Spellbook -->
+      <div id="spellbook" class="panel sheet hidden">
+        <h2>Grimoire</h2>
+        <p class="sub">The four arts of this realm — named and storied by its loremasters. Spend focus (it regenerates and grows as you level) to cast; press <b>1</b>–<b>4</b>. New arts unlock as you rise.</p>
+        <div id="spellbook-body" class="spellbook-body"></div>
+      </div>
+
+      <!-- Crafting -->
+      <div id="crafting" class="panel sheet hidden">
+        <h2>Crafting Bench</h2>
+        <p class="sub">Turn gathered and looted materials into gear and remedies. Materials come from harvesting nodes and felling creatures.</p>
+        <div id="crafting-list" class="crafting-list"></div>
+      </div>
+
+      <!-- Map -->
+      <div id="map" class="panel sheet hidden">
+        <h2>Map <small id="map-sub"></small></h2>
+        <p class="sub">Only places you've seen or studied at a village mapboard appear. Red ⬥ pins mark quest destinations.</p>
+        <canvas id="map-canvas" width="540" height="540" class="map-canvas"></canvas>
+        <div class="map-legend">▲ you · ◼ town · ● cave · ▲ shrine · ⬥ quest</div>
+      </div>
+
+      <!-- Lore reading -->
+      <div id="reading" class="panel reading hidden">
+        <h2 id="reading-topic">An inscription</h2>
+        <div id="reading-text" class="reading-text"></div>
+        <button id="reading-close">close</button>
+      </div>
+
+      <!-- Intent / do-anything -->
+      <div id="intent" class="panel intent hidden">
+        <h2>Do anything</h2>
+        <p class="sub">Describe what you try. The world will decide what happens.</p>
+        <input id="intent-input" placeholder="I try to…" autocomplete="off" />
+        <div id="intent-out" class="intent-out"></div>
+      </div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

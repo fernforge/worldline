@@ -1,0 +1,26 @@
+{
+  "name": "worldline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Worldline — a browser 3D RPG with infinite, live AI-generated content.",
+  "scripts": {
+    "dev": "concurrently -n server,client -c green,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "node server/index.js",
+    "dev:client": "vite",
+    "build": "vite build",
+    "build:pages": "PAGES_BASE=/worldline/ vite build",
+    "preview": "vite preview",
+    "start": "node server/index.js",
+    "test": "node test/logic.test.mjs && node test/render.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.8"
+  }
+}
