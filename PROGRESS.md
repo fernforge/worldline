@@ -10,7 +10,21 @@ DEEPER_PLAN.md.
 **Active operator directive (2026-06-27):** Add the project to GitHub + publish the playable client to
 GitHub Pages, with a clear warning that the AI features won't work unless the user runs Ollama locally.
 
-## Current state
+## Current state (directive COMPLETE ✓)
+**GitHub + Pages directive is DONE, deployed, and live-verified.** Repo: **github.com/fernforge/worldline**
+(public, account `fernforge`). Pages deploy Action went **green (conclusion=success)** and the site is live at
+**https://fernforge.github.io/worldline/** — HTTP 200, hashed JS/CSS assets under `/worldline/` both 200.
+- Live Playwright DOM check (2026-06-27) confirms: title "Worldline", Play button visible/enabled, and the
+  offline warning renders in `#ai-status` ("AI storyteller offline … needs Ollama + the Worldline broker …").
+  Only console error is the expected 404 for `/api/health` (no broker on Pages) — degrades gracefully.
+- Graceful offline degradation: `client/ai/client.ts` `generate`/`grimoire` resolve `{}` and `worldbible`
+  resolves `null` on fetch failure → callers fall back to seeded local content.
+- `vite.config.js` `base = process.env.PAGES_BASE || '/'`; `npm run build:pages` sets `/worldline/`.
+- Warning surfaced in-game + README "Play in your browser" banner + "Run the full AI version" section.
+
+Nothing left for this directive. Future work would be content/feature depth on the game itself.
+
+## Prior current state
 Complete, runnable vertical slice + many depth passes (engine, infinite world, towns/dungeons/bosses,
 full RPG systems, spells/FOC caster build, World Bible cohesion, live Ollama content). Details of the
 build history are in `.cb/log/progress-archive-2026062{6,7}.md`. tsc clean, 36 logic + 23 render tests
@@ -26,19 +40,11 @@ pass, `npm run build` green. Server runs standalone on :8787 (serves built clien
   client currently assumes the broker exists; need to confirm it survives fetch failures).
 
 ## What's left (this directive)
-1. **git init + first commit** (repo is NOT currently a git repo).
-2. **Make the client degrade gracefully when `/api/*` is unreachable** so the Pages build is playable
-   (fallbacks client-side, or catch fetch errors and use local seeded content). VERIFY this.
-3. **Build config for Pages**: Vite `base` must be the repo subpath; output to `dist/`.
-4. **GitHub Actions workflow** to build + deploy `dist/` to Pages on push.
-5. **Warning banner** in the title/loading UI: "AI features require a local Ollama + broker; without it
-   you get deterministic fallback content." Plus README section explaining how to run the full version.
-6. **Create the GitHub repo + push** (need `gh` auth — check `gh auth status`; if no auth, that's the
-   one genuine blocker → `cb ask` for a token / decision).
+Nothing — all 6 steps (git init, graceful degradation, Pages build config, Actions workflow, warning
+banner + README, repo create + push) are done, deployed, and verified live.
 
 ## Next concrete step
-Check `gh auth status` and whether the client already tolerates a missing broker (grep `client/ai/client.ts`
-for fetch error handling). Then `git init`. Do graceful-degradation + Pages config before pushing.
+Directive complete. Next session: pick up game depth/content work (see DEEPER_PLAN.md) if directed.
 
 ## Key decisions & why
 - **Single hot model** (qwen2.5-coder:3b) for ALL AI tiers (CPU Ollama keeps one model resident).
